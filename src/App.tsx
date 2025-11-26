@@ -54,7 +54,11 @@ export default function App() {
 
   return (
     <main className="p-10">
-      <h1>Editors</h1>
+      <h1>Synchronized editors</h1>
+      <p>
+        The following example show two synced editors. Both of them have two
+        ProseMirror instances (one for the question and one for the answer):
+      </p>
       <div className="mb-6 flex gap-4">
         <ExerciseEditor panelId="A" doc={loroA} awareness={awarenessA} />
         <ExerciseEditor panelId="B" doc={loroB} awareness={awarenessB} />
