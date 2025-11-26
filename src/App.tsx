@@ -11,9 +11,9 @@ import { CursorAwareness, type LoroDocType } from 'loro-prosemirror'
 import { defineBasicExtension } from 'prosekit/basic'
 import { createEditor, union } from 'prosekit/core'
 import { defineLoro } from 'prosekit/extensions/loro'
+import { definePlaceholder } from 'prosekit/extensions/placeholder'
 import { ProseKit, useStateUpdate } from 'prosekit/react'
 import { useEffect, useMemo, useRef } from 'react'
-import { definePlaceholder } from 'prosekit/extensions/placeholder'
 
 enum EditorInstanceId {
   Question = 'question',
