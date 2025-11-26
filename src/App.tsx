@@ -13,6 +13,7 @@ import { createEditor, union } from 'prosekit/core'
 import { defineLoro } from 'prosekit/extensions/loro'
 import { ProseKit, useStateUpdate } from 'prosekit/react'
 import { useEffect, useMemo, useRef } from 'react'
+import { definePlaceholder } from 'prosekit/extensions/placeholder'
 
 enum EditorInstanceId {
   Question = 'question',
@@ -116,10 +117,16 @@ function Editor({ id, onChange, doc, awareness }: EditorProps) {
   const editor = useMemo(() => {
     const extension = union(
       defineBasicExtension(),
+      definePlaceholder({
+        placeholder:
+          id === EditorInstanceId.Question
+            ? 'Type the question here...'
+            : 'Type the answer here...',
+      }),
       defineLoro({ doc, awareness }),
     )
     return createEditor({ extension })
-  }, [doc, awareness])
+  }, [doc, awareness, id])
 
   useStateUpdate((state) => onChange(id, state), { editor })
 
