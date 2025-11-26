@@ -8,14 +8,14 @@
         "clsx": "^2.1.1",
         "es-toolkit": "^1.42.0",
         "loro-crdt": "^1.10.0",
-        "loro-prosemirror": "^0.3.7",
-        "prosekit": "^0.16.2",
+        "loro-prosemirror": "^0.4.1",
+        "prosekit": "^0.16.3",
         "react": "^19.2.0",
         "react-dom": "^19.2.0",
       },
       "devDependencies": {
         "@biomejs/biome": "^2.3.7",
-        "@rsbuild/core": "^1.6.8",
+        "@rsbuild/core": "^1.6.9",
         "@rsbuild/plugin-react": "^1.4.2",
         "@tailwindcss/postcss": "^4.1.17",
         "@types/react-dom": "^19.2.3",
@@ -345,7 +345,7 @@
 
     "loro-crdt": ["loro-crdt@1.10.0", "", {}, "sha512-Fms27q9IaDANUe5OACQL6qLMhJasMXzjRkyK+NAIiPQXGBK2VAp6C7pAr9fzuKbL71YyDgA4Pv69RGwiScWSPg=="],
 
-    "loro-prosemirror": ["loro-prosemirror@0.3.7", "", { "dependencies": { "lib0": "^0.2.42" }, "peerDependencies": { "loro-crdt": "^1.4.0", "prosemirror-model": "^1.18.1", "prosemirror-state": "^1.4.1", "prosemirror-view": "^1.28.0" } }, "sha512-dNw6fiogjY4HUydlFZT0AR2lmj5zrOB2O3a5QKFFRzV9HNbTIqc1dWEIy+1aBDYxJgBRcHDClBBCwTL6vJyJ/A=="],
+    "loro-prosemirror": ["loro-prosemirror@0.4.1", "", { "dependencies": { "lib0": "^0.2.42" }, "peerDependencies": { "loro-crdt": "^1.10.0", "prosemirror-model": "^1.18.1", "prosemirror-state": "^1.4.1", "prosemirror-view": "^1.28.0" } }, "sha512-Nly6ECBCaGKkXmycYSZFlSJaI4juhzH5ZjvYL0Eu2vLebvLcKx6sPtmpM/6KYp69CSBrF6xL1Q31B0rk2Z8qSA=="],
 
     "magic-string": ["magic-string@0.30.21", "", { "dependencies": { "@jridgewell/sourcemap-codec": "^1.5.5" } }, "sha512-vd2F4YUyEXKGcLHoq+TEyCjxueSeHnFxyyjNp80yg0XV4vUhnDer/lvvlqM/arB5bXQN5K2/3oinyCRyx8T2CQ=="],
 
