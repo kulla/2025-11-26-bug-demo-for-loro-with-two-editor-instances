@@ -14,7 +14,7 @@ import { defineLoro } from 'prosekit/extensions/loro'
 import { ProseKit, useStateUpdate } from 'prosekit/react'
 import { useEffect, useMemo, useRef } from 'react'
 
-enum EditorId {
+enum EditorInstanceId {
   Question = 'question',
   Answer = 'answer',
 }
