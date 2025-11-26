@@ -6,7 +6,7 @@ import 'prosekit/basic/style.css'
 import 'prosekit/basic/typography.css'
 
 import type { EditorState } from '@prosekit/pm/state'
-import { type AwarenessListener, Cursor, LoroDoc } from 'loro-crdt'
+import { type AwarenessListener, LoroDoc } from 'loro-crdt'
 import { CursorAwareness, type LoroDocType } from 'loro-prosemirror'
 import { defineBasicExtension } from 'prosekit/basic'
 import { createEditor, union } from 'prosekit/core'
@@ -14,7 +14,7 @@ import { defineLoro } from 'prosekit/extensions/loro'
 import { ProseKit, useStateUpdate } from 'prosekit/react'
 import { useEffect, useMemo, useRef } from 'react'
 
-enum EditorInstanceId {
+enum EditorId {
   Question = 'question',
   Answer = 'answer',
 }
@@ -24,7 +24,6 @@ export default function App() {
   const { doc: loroB, awareness: awarenessB, id: idB } = useLoroDoc()
 
   useEffect(() => {
-    // Code taken from https://prosekit.dev/extensions/loro/
     loroA.import(loroB.export({ mode: 'update' }))
     loroB.import(loroA.export({ mode: 'update' }))
 
@@ -56,8 +55,8 @@ export default function App() {
     <main className="p-10">
       <h1>Editors</h1>
       <div className="mb-6 flex gap-4">
-        <ExerciseEditor doc={loroA} awareness={awarenessA} panelId="A" />
-        <ExerciseEditor doc={loroB} awareness={awarenessB} panelId="B" />
+        <ExerciseEditor doc={loroA} awareness={awarenessA} />
+        <ExerciseEditor doc={loroB} awareness={awarenessB} />
       </div>
     </main>
   )
@@ -72,55 +71,44 @@ function useLoroDoc() {
 }
 
 interface ExerciseEditorProps {
-  panelId: string
-  doc: LoroDoc
+  doc: LoroDocType
   awareness: CursorAwareness
 }
 
-function ExerciseEditor({ doc, awareness, panelId }: ExerciseEditorProps) {
+function ExerciseEditor({ doc, awareness }: ExerciseEditorProps) {
   return (
-    <div className="w-80">
-      <h3>Editor {panelId}</h3>
-      <article>
-        <h5>Question:</h5>
-        <Editor
-          id={EditorInstanceId.Question}
-          doc={doc}
-          awareness={awareness}
-          onChange={() => void 0}
-        />
-        <h5>Answer:</h5>
-        <Editor
-          id={EditorInstanceId.Answer}
-          doc={doc}
-          awareness={awareness}
-          onChange={() => void 0}
-        />
-      </article>
-    </div>
+    <article className="w-80">
+      <h5>Question:</h5>
+      <Editor
+        id={EditorId.Question}
+        doc={doc}
+        awareness={awareness}
+        onChange={() => void 0}
+      />
+      <h5>Answer:</h5>
+      <Editor
+        id={EditorId.Answer}
+        doc={doc}
+        awareness={awareness}
+        onChange={() => void 0}
+      />
+    </article>
   )
 }
 
-interface EditorProps {
-  id: EditorInstanceId
-  onChange: (id: EditorInstanceId, state: EditorState) => void
-  doc: LoroDoc
-  awareness: CursorAwareness
+interface EditorProps extends ExerciseEditorProps {
+  id: EditorId
+  onChange: (id: EditorId, state: EditorState) => void
 }
 
 function Editor({ id, onChange, doc, awareness }: EditorProps) {
   const editor = useMemo(() => {
-    const editorMap = doc.getMap(`prosemirror:${id}`)
     const extension = union(
       defineBasicExtension(),
-      defineLoro({
-        doc: doc as LoroDocType,
-        awareness: createEditorSpecificCursorAwareness(id, awareness),
-        sync: { containerId: editorMap.id },
-      }),
+      defineLoro({ doc, awareness }),
     )
     return createEditor({ extension })
-  }, [doc, awareness, id])
+  }, [doc, awareness])
 
   useStateUpdate((state) => onChange(id, state), { editor })
 
@@ -129,68 +117,4 @@ function Editor({ id, onChange, doc, awareness }: EditorProps) {
       <div ref={editor.mount} className="mb-2" />
     </ProseKit>
   )
-}
-
-function createEditorSpecificCursorAwareness(
-  editorInstanceId: EditorInstanceId,
-  awareness: CursorAwareness,
-) {
-  return overwriteMethods(awareness, {
-    getAll() {
-      return Object.fromEntries(
-        Object.entries(awareness.getAllStates())
-          .filter(
-            ([_peer, state]) =>
-              'editorInstanceId' in state &&
-              state.editorInstanceId === editorInstanceId,
-          )
-          .map(([peer, state]) => [
-            peer,
-            {
-              anchor: state.anchor ? Cursor.decode(state.anchor) : undefined,
-              focus: state.focus ? Cursor.decode(state.focus) : undefined,
-              user: state.user ? state.user : undefined,
-            },
-          ]),
-      )
-    },
-
-    getLocal() {
-      const state = awareness.getLocal()
-
-      if (
-        state &&
-        'editorInstanceId' in state &&
-        state.editorInstanceId !== editorInstanceId
-      ) {
-        return undefined
-      }
-
-      return state
-    },
-
-    setLocal: ((state) => {
-      awareness.setLocalState({
-        // @ts-expect-error Unfortunately we cannot extend the type of the
-        // awareness state in CursorAwareness
-        editorInstanceId,
-        anchor: state.anchor?.encode() || null,
-        focus: state.focus?.encode() || null,
-        user: state.user || null,
-      })
-    }) as CursorAwareness['setLocal'],
-  })
-}
-
-function overwriteMethods<A extends object>(
-  target: A,
-  methods: Record<string, unknown>,
-) {
-  return new Proxy(target, {
-    get(target, prop, receiver) {
-      return typeof prop === 'string' && prop in methods
-        ? methods[prop]
-        : Reflect.get(target, prop, receiver)
-    },
-  })
 }
