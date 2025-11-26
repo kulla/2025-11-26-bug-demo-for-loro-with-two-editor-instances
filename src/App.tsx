@@ -56,8 +56,8 @@ export default function App() {
     <main className="p-10">
       <h1>Editors</h1>
       <div className="mb-6 flex gap-4">
-        <ExerciseEditor doc={loroA} awareness={awarenessA} />
-        <ExerciseEditor doc={loroB} awareness={awarenessB} />
+        <ExerciseEditor panelId="A" doc={loroA} awareness={awarenessA} />
+        <ExerciseEditor panelId="B" doc={loroB} awareness={awarenessB} />
       </div>
     </main>
   )
@@ -72,34 +72,40 @@ function useLoroDoc() {
 }
 
 interface ExerciseEditorProps {
+  panelId: string
   doc: LoroDocType
   awareness: CursorAwareness
 }
 
-function ExerciseEditor({ doc, awareness }: ExerciseEditorProps) {
+function ExerciseEditor({ doc, awareness, panelId }: ExerciseEditorProps) {
   return (
-    <article className="w-80">
-      <h5>Question:</h5>
-      <Editor
-        id={EditorId.Question}
-        doc={doc}
-        awareness={awareness}
-        onChange={() => void 0}
-      />
-      <h5>Answer:</h5>
-      <Editor
-        id={EditorId.Answer}
-        doc={doc}
-        awareness={awareness}
-        onChange={() => void 0}
-      />
-    </article>
+    <div className="w-80">
+      <h3>Editor {panelId}</h3>
+      <article>
+        <h5>Question:</h5>
+        <Editor
+          id={EditorInstanceId.Question}
+          doc={doc}
+          awareness={awareness}
+          onChange={() => void 0}
+        />
+        <h5>Answer:</h5>
+        <Editor
+          id={EditorInstanceId.Answer}
+          doc={doc}
+          awareness={awareness}
+          onChange={() => void 0}
+        />
+      </article>
+    </div>
   )
 }
 
-interface EditorProps extends ExerciseEditorProps {
-  id: EditorId
-  onChange: (id: EditorId, state: EditorState) => void
+interface EditorProps {
+  id: EditorInstanceId
+  onChange: (id: EditorInstanceId, state: EditorState) => void
+  doc: LoroDocType
+  awareness: CursorAwareness
 }
 
 function Editor({ id, onChange, doc, awareness }: EditorProps) {
