@@ -109,12 +109,13 @@ function ExerciseEditor({ doc, awareness, panelId }: ExerciseEditorProps) {
 interface EditorProps {
   id: EditorInstanceId
   onChange: (id: EditorInstanceId, state: EditorState) => void
-  doc: LoroDocType
+  doc: LoroDoc
   awareness: CursorAwareness
 }
 
 function Editor({ id, onChange, doc, awareness }: EditorProps) {
   const editor = useMemo(() => {
+    const editorMap = doc.getMap(`editor-${id}`)
     const extension = union(
       defineBasicExtension(),
       definePlaceholder({
@@ -123,7 +124,11 @@ function Editor({ id, onChange, doc, awareness }: EditorProps) {
             ? 'Type the question here...'
             : 'Type the answer here...',
       }),
-      defineLoro({ doc, awareness }),
+      defineLoro({
+        doc: doc as LoroDocType,
+        awareness,
+        sync: { containerId: editorMap.id },
+      }),
     )
     return createEditor({ extension })
   }, [doc, awareness, id])
